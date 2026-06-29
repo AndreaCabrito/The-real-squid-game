@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Poster AR</title>
+
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
+<style>
+html,body{
+margin:0;
+overflow:hidden;
+}
+</style>
+
+</head>
+
+<body>
+
+<a-scene
+mindar-image="
+  imageTargetSrc: targets.mind;
+  filterMinCF: 0.0001;
+  filterBeta: 0.001;
+  warmupTolerance: 5;
+  missTolerance: 5;
+"
+color-space="sRGB"
+renderer="colorManagement:true, physicallyCorrectLights:true"
+vr-mode-ui="enabled:false"
+device-orientation-permission-ui="enabled:false">
+
+<a-assets>
+
+<img id="card" src="target.png">
+
+<video
+id="video"
+src="video03.mp4"
+loop
+muted
+playsinline
+webkit-playsinline
+crossorigin="anonymous">
+</video>
+
+</a-assets>
+
+<a-camera
+position="0 0 0"
+look-controls="enabled:false">
+</a-camera>
+
+<a-entity mindar-image-target="targetIndex:0">
+
+<a-video
+src="#video"
+width="1"
+height="0.56"
+position="0 0 0">
+</a-video>
+
+</a-entity>
+
+</a-scene>
+
+<script>
+
+const scene=document.querySelector("a-scene");
+
+scene.addEventListener("renderstart",()=>{
+
+const video=document.querySelector("#video");
+
+video.play();
+
+});
+
+</script>
+
+<script>
+
+const scene = document.querySelector("a-scene");
+const video = document.querySelector("#video");
+const arVideo = document.querySelector("#arvideo");
+
+scene.addEventListener("renderstart", () => {
+  video.play().catch(() => {});
+});
+
+function updateVideoScale() {
+
+  const landscape =
+    window.innerWidth > window.innerHeight;
+
+  if (landscape) {
+
+    arVideo.setAttribute("width", 1.2);
+    arVideo.setAttribute("height", 0.675);
+
+  } else {
+
+    arVideo.setAttribute("width", 1);
+    arVideo.setAttribute("height", 0.56);
+
+  }
+}
+
+updateVideoScale();
+
+window.addEventListener(
+  "resize",
+  updateVideoScale
+);
+
+window.addEventListener(
+  "orientationchange",
+  () => {
+    setTimeout(() => {
+
+      updateVideoScale();
+
+      if (
+        scene.renderer
+      ) {
+        scene.renderer.setSize(
+          window.innerWidth,
+          window.innerHeight
+        );
+      }
+
+    }, 300);
+  }
+);
+
+</script>
+
+</body>
+</html>
+
